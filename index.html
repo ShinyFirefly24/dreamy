@@ -1,0 +1,646 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Dreamy</title>
+<meta name="description" content="Dreamy, a private dream journal that lives in your browser.">
+<link rel="icon" href="icons/icon.svg" type="image/svg+xml">
+<link rel="icon" href="icons/icon-192.png" type="image/png" sizes="192x192">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#0e1014">
+<meta name="apple-mobile-web-app-title" content="Dreamy">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500&family=Newsreader:ital,opsz,wght@0,6..72,400;1,6..72,400&family=Inter:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#0e1014;--bg2:#121419;--panel:#15181e;--panel-2:#1a1e25;
+  --line:rgba(232,226,212,.08);--line-2:rgba(232,226,212,.18);
+  --text:#e8e2d4;--muted:#8f8b82;--faint:#5e5c57;
+  --gold:#c6a76b;--gold-soft:rgba(198,167,107,.12);--danger:#c98282;
+  --radius:6px;--display:'Cormorant Garamond',Georgia,serif;--serif:'Newsreader',Georgia,serif;--sans:'Inter',system-ui,sans-serif;
+}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html,body{margin:0}
+body{font-family:var(--sans);color:var(--text);background:var(--bg);min-height:100vh;line-height:1.55;-webkit-font-smoothing:antialiased;
+  background-image:radial-gradient(ellipse 70% 45% at 50% -8%,rgba(198,167,107,.08),transparent 70%);background-attachment:fixed}
+::selection{background:rgba(198,167,107,.3)}
+.wrap{max-width:880px;margin:0 auto;padding:56px 24px 96px}
+header{text-align:center;margin-bottom:40px}
+.date-line{font-size:10.5px;letter-spacing:.24em;text-transform:uppercase;color:var(--gold);margin-bottom:16px}
+h1{font-family:var(--display);font-weight:500;font-size:58px;line-height:1;margin:0;letter-spacing:.005em}
+h1 em{font-style:italic;color:var(--gold);font-weight:400}
+.sub{font-family:var(--serif);font-style:italic;color:var(--muted);font-size:16px;margin:14px 0 0}
+.streak{display:inline-flex;gap:10px;align-items:baseline;margin-top:22px;font-size:10.5px;letter-spacing:.2em;text-transform:uppercase;color:var(--muted);border-top:1px solid var(--line-2);padding:14px 6px 0}
+.streak b{font-family:var(--display);font-size:24px;font-weight:500;color:var(--text);letter-spacing:0}
+nav{display:flex;justify-content:center;gap:40px;border-bottom:1px solid var(--line);margin-bottom:36px;overflow-x:auto}
+.tab{background:none;border:0;border-bottom:1px solid transparent;margin-bottom:-1px;color:var(--muted);font:500 11px var(--sans);letter-spacing:.22em;text-transform:uppercase;padding:14px 2px;cursor:pointer;white-space:nowrap;transition:color .2s,border-color .2s}
+.tab:hover{color:var(--text)}
+.tab.active{color:var(--text);border-bottom-color:var(--gold)}
+@media(max-width:560px){nav{gap:22px;justify-content:flex-start}h1{font-size:44px}.wrap{padding-top:40px}}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);padding:34px}
+@media(max-width:560px){.card{padding:22px}}
+.card+.card{margin-top:16px}
+h2{font-family:var(--display);font-weight:500;font-size:32px;margin:0;line-height:1.1}
+h3{font-size:10.5px;letter-spacing:.22em;text-transform:uppercase;font-weight:500;color:var(--muted);margin:0 0 20px}
+.muted{color:var(--muted)}.small{font-size:13px}
+.form-head{display:flex;justify-content:space-between;align-items:baseline;gap:12px;margin-bottom:30px;flex-wrap:wrap}
+#draftNote{font-family:var(--serif);font-style:italic;font-size:14px}
+.row{display:flex;gap:32px;flex-wrap:wrap}
+.row>.field{flex:1;min-width:180px}
+.grow{flex:3!important}
+.field{display:flex;flex-direction:column;gap:10px;margin-bottom:28px}
+.field>span{font-size:10.5px;font-weight:500;letter-spacing:.22em;text-transform:uppercase;color:var(--muted)}
+.field em{font-style:normal;text-transform:none;letter-spacing:0;font-size:12px;color:var(--faint);font-weight:400}
+input,textarea,select{font:15px var(--sans);color:var(--text);background:transparent;border:0;border-bottom:1px solid var(--line-2);border-radius:0;padding:8px 0;width:100%;outline:none;transition:border-color .2s}
+input::placeholder,textarea::placeholder{color:var(--faint)}
+input:focus,select:focus{border-color:var(--gold)}
+#fTitle{font-family:var(--display);font-size:30px;font-weight:500;padding:2px 0 8px}
+textarea{resize:vertical;font-family:var(--serif);font-size:17.5px;line-height:1.8;border:1px solid var(--line);border-radius:4px;padding:20px 22px;background:var(--bg2)}
+textarea:focus{border-color:rgba(198,167,107,.5)}
+input[type=date]{color-scheme:dark;font-size:14px}
+select{cursor:pointer;color-scheme:dark;font-size:13px;padding:10px 0}
+select option{background:var(--panel)}
+.prompt{font-family:var(--serif);font-style:italic;font-size:15px;color:var(--muted);margin:-14px 0 30px}
+.linkbtn{background:none;border:0;color:var(--gold);cursor:pointer;font:500 10px var(--sans);letter-spacing:.2em;text-transform:uppercase;padding:0;margin-left:10px;font-style:normal}
+.linkbtn:hover{color:var(--text)}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{display:inline-flex;align-items:center;gap:9px;border:1px solid var(--line);background:transparent;color:var(--muted);border-radius:999px;padding:7px 15px;font:13px var(--sans);cursor:pointer;transition:all .2s}
+.chip:hover{color:var(--text);border-color:var(--line-2)}
+.chip.on{color:var(--text);border-color:var(--gold);background:var(--gold-soft)}
+.dot{display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--c,var(--gold));flex:none}
+.small-chips{margin:-14px 0 28px}
+.small-chips .chip{padding:3px 12px;font:italic 13px var(--serif)}
+.rating{display:flex;gap:10px;align-items:center;padding:9px 0}
+.rating button{width:15px;height:15px;padding:0;border-radius:50%;border:1px solid var(--line-2);background:transparent;cursor:pointer;transition:all .2s}
+.rating button:hover{border-color:var(--gold)}
+.rating button.on{background:var(--gold);border-color:var(--gold)}
+.toggles{margin-bottom:28px;gap:10px}
+.toggle{position:relative;display:inline-flex;align-items:center;cursor:pointer;border:1px solid var(--line);border-radius:999px;padding:9px 18px;font-size:10.5px;letter-spacing:.2em;text-transform:uppercase;color:var(--muted);user-select:none;transition:all .2s}
+.toggle input{position:absolute;opacity:0;width:0;height:0}
+.toggle:hover{color:var(--text)}
+.toggle:has(input:checked){border-color:var(--gold);color:var(--gold);background:var(--gold-soft)}
+.toggle:has(input:focus-visible){outline:1px solid var(--gold);outline-offset:2px}
+.actions{display:flex;gap:12px;justify-content:flex-end;flex-wrap:wrap;margin-top:8px}
+button.primary,button.ghost,button.danger,.btn{font:500 10.5px var(--sans);letter-spacing:.22em;text-transform:uppercase;padding:14px 26px;border-radius:3px;cursor:pointer;border:1px solid transparent;display:inline-flex;align-items:center;gap:8px;transition:all .2s}
+button.primary{background:var(--text);color:var(--bg)}
+button.primary:hover{background:var(--gold)}
+button.ghost,.btn{background:transparent;color:var(--muted);border-color:var(--line-2)}
+button.ghost:hover,.btn:hover{color:var(--text);border-color:var(--text)}
+button.danger{background:transparent;color:var(--danger);border-color:rgba(201,130,130,.3)}
+button.danger:hover{border-color:var(--danger)}
+button.sm{padding:10px 16px}
+.toolbar{display:grid;grid-template-columns:2fr repeat(4,1fr);gap:22px;padding:12px 26px}
+.toolbar input,.toolbar select{border-bottom:0}
+@media(max-width:720px){.toolbar{grid-template-columns:1fr 1fr;gap:4px 18px}.toolbar input{grid-column:1/-1;border-bottom:1px solid var(--line)}}
+#resultCount{font-family:var(--serif);font-style:italic}
+.list{display:grid;gap:12px;margin-top:14px}
+.dream{cursor:pointer;transition:border-color .2s,background .2s;padding:28px 32px}
+.dream:hover{border-color:var(--line-2);background:var(--panel-2)}
+.dream:focus-visible{outline:1px solid var(--gold);outline-offset:2px}
+.dream-top{display:flex;justify-content:space-between;gap:16px;align-items:flex-start}
+.dream h4{font-family:var(--display);font-size:27px;font-weight:500;margin:8px 0 10px;line-height:1.15}
+.date{font-size:10.5px;color:var(--gold);text-transform:uppercase;letter-spacing:.22em}
+.mood{display:inline-flex;align-items:center;gap:8px;font-size:10.5px;letter-spacing:.2em;text-transform:uppercase;color:var(--muted);white-space:nowrap;padding-top:1px}
+.dream p{margin:0;color:#b6b1a5;font-family:var(--serif);font-size:16px;line-height:1.75}
+.meta{display:flex;flex-wrap:wrap;align-items:baseline;gap:6px 16px;margin-top:18px}
+.badge{font-size:10px;letter-spacing:.2em;text-transform:uppercase;color:var(--gold)}
+.badge.tag{text-transform:none;letter-spacing:.01em;font:italic 14px var(--serif);color:#a39d91}
+.empty{text-align:center;padding:68px 20px;color:var(--muted);font-family:var(--serif);font-style:italic;font-size:17px}
+.empty .big{font-family:var(--display);font-style:normal;font-size:52px;color:var(--gold);margin-bottom:8px;line-height:1}
+.section-title{margin:36px 4px 14px}
+.cal-head{display:flex;align-items:center;gap:12px;margin-bottom:26px}
+.cal-head h2{flex:1;text-align:center}
+.icon{width:36px;height:36px;border-radius:50%;border:1px solid var(--line-2);background:transparent;color:var(--muted);font-size:18px;cursor:pointer;transition:all .2s;line-height:1}
+.icon:hover{color:var(--text);border-color:var(--text)}
+.cal-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:1px;background:var(--line);border:1px solid var(--line)}
+.dow{background:var(--panel);text-align:center;font-size:10px;color:var(--muted);text-transform:uppercase;letter-spacing:.2em;padding:12px 0}
+.day{position:relative;aspect-ratio:1/1;border:0;border-radius:0;background:var(--panel);color:var(--text);padding:10px 12px;display:flex;flex-direction:column;justify-content:space-between;cursor:pointer;font:500 17px var(--display);text-align:left;transition:background .2s;min-height:44px}
+.day:hover:not(:disabled){background:var(--panel-2)}
+.day:disabled{color:var(--faint);cursor:default}
+.day.blank{background:var(--bg2)}
+.day.has{background:linear-gradient(180deg,rgba(198,167,107,.16),rgba(198,167,107,.04))}
+.day.today>span:first-child{color:var(--gold);text-decoration:underline;text-underline-offset:4px;text-decoration-thickness:1px}
+.day.sel{box-shadow:inset 0 0 0 1px var(--gold)}
+.day .em{width:7px;height:7px;border-radius:50%;background:var(--c);align-self:flex-end}
+.day .cnt{position:absolute;top:12px;right:12px;font:10px var(--sans);color:var(--muted)}
+@media(max-width:520px){.day{padding:6px 7px;font-size:14px}.day .cnt{display:none}}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:1px;background:var(--line);border:1px solid var(--line);border-radius:var(--radius);overflow:hidden;margin-bottom:16px}
+.stat{background:var(--panel);padding:24px 22px}
+.stat .n{font-family:var(--display);font-size:40px;font-weight:500;line-height:1}
+.stat .l{font-size:10px;letter-spacing:.2em;text-transform:uppercase;color:var(--muted);margin-top:12px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+@media(max-width:720px){.grid2{grid-template-columns:1fr}}
+.grid2 .card+.card{margin-top:0}
+.bar{display:grid;grid-template-columns:120px 1fr 28px;align-items:center;gap:14px;font-size:13.5px;margin-bottom:14px}
+.bar>span:first-child{display:flex;align-items:center;gap:9px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.bar .track{height:2px;background:var(--line-2)}
+.bar .fill{height:100%;background:var(--gold)}
+.bar .v{text-align:right;color:var(--muted);font-size:12px;font-variant-numeric:tabular-nums}
+.heat-wrap{overflow-x:auto;padding-bottom:4px}
+.heat{display:grid;grid-auto-flow:column;grid-template-rows:repeat(7,13px);gap:4px;width:max-content}
+.hc{width:13px;height:13px;border-radius:2px;background:rgba(232,226,212,.05)}
+.hc.l1{background:rgba(198,167,107,.35)}.hc.l2{background:rgba(198,167,107,.65)}.hc.l3{background:var(--gold)}
+.hc.future{background:transparent}
+.legend{display:flex;gap:6px;align-items:center;font-size:10px;letter-spacing:.18em;text-transform:uppercase;color:var(--muted);margin-top:14px}
+.words{display:flex;flex-wrap:wrap;gap:6px 14px;align-items:baseline}
+.words span{font-family:var(--display);font-style:italic;color:var(--text)}
+.notice{border:1px solid rgba(198,167,107,.3);color:var(--gold);padding:12px 16px;border-radius:4px;font-size:13.5px;margin-bottom:20px}
+dialog{border:1px solid var(--line-2);border-radius:var(--radius);background:var(--panel);color:var(--text);max-width:680px;width:calc(100% - 32px);padding:0;max-height:88vh}
+dialog::backdrop{background:rgba(6,7,10,.75);backdrop-filter:blur(3px)}
+.modal-body{padding:44px 48px 36px;overflow-y:auto;max-height:calc(88vh - 70px)}
+@media(max-width:560px){.modal-body{padding:28px 24px}}
+.modal-body h2{font-size:40px;margin:12px 0 14px}
+.modal-text{font-family:var(--serif);font-size:18px;line-height:1.85;white-space:pre-wrap;margin:30px 0;color:#d8d2c4}
+.modal-notes{border-left:1px solid var(--gold);padding:2px 0 2px 20px;font-family:var(--serif);font-style:italic;color:#b6b1a5;white-space:pre-wrap;font-size:16.5px;line-height:1.7}
+.modal-foot{display:flex;justify-content:space-between;gap:8px;padding:16px 28px;border-top:1px solid var(--line);flex-wrap:wrap}
+.ratings-line{display:flex;gap:24px;flex-wrap:wrap;font-size:10.5px;letter-spacing:.2em;text-transform:uppercase;color:var(--muted)}
+.ratings-line span{display:inline-flex;align-items:center;gap:8px}
+.toast{position:fixed;left:50%;bottom:30px;transform:translateX(-50%) translateY(16px);background:var(--text);color:var(--bg);padding:12px 22px;border-radius:3px;font:500 10.5px var(--sans);letter-spacing:.2em;text-transform:uppercase;opacity:0;transition:all .25s;pointer-events:none;z-index:50}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+footer{text-align:center;color:var(--faint);font-family:var(--serif);font-style:italic;font-size:14px;margin-top:64px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="date-line" id="todayLine"></div>
+    <h1>Dream<em>y</em></h1>
+    <p class="sub" id="greeting"></p>
+    <div class="streak" title="Consecutive nights with a recorded dream">Streak <b id="streakNum">0</b> <span id="streakUnit">nights</span></div>
+  </header>
+
+  <nav>
+    <button class="tab active" data-view="record">Record</button>
+    <button class="tab" data-view="journal">Journal</button>
+    <button class="tab" data-view="calendar">Calendar</button>
+    <button class="tab" data-view="insights">Insights</button>
+  </nav>
+
+  <div id="storageWarn" class="notice" hidden>Your browser is blocking storage, so dreams will only last until you close this tab. Use Export in Insights to keep a copy.</div>
+
+  <!-- RECORD -->
+  <section id="view-record" class="view">
+    <form id="dreamForm" class="card" autocomplete="off">
+      <div class="form-head">
+        <h2 id="formTitle">Last night's dream</h2>
+        <span id="draftNote" class="muted small"></span>
+      </div>
+      <div class="row">
+        <label class="field grow"><span>Title</span><input id="fTitle" placeholder="Give it a name…" maxlength="120"></label>
+        <label class="field"><span>Date</span><input id="fDate" type="date" required></label>
+      </div>
+      <label class="field"><span>What happened?</span>
+        <textarea id="fText" rows="9" placeholder="Write it down before it fades…"></textarea>
+      </label>
+      <div class="prompt"><span id="promptText"></span> <button type="button" id="newPrompt" class="linkbtn">another</button></div>
+      <div class="field"><span>Mood</span><div id="moodPicker" class="chips"></div></div>
+      <div class="row">
+        <div class="field"><span>Vividness</span><div class="rating" id="vivid"></div></div>
+        <div class="field"><span>Sleep quality</span><div class="rating" id="sleep"></div></div>
+      </div>
+      <div class="row toggles">
+        <label class="toggle"><input type="checkbox" id="fLucid"><span>Lucid</span></label>
+        <label class="toggle"><input type="checkbox" id="fRecurring"><span>Recurring</span></label>
+        <label class="toggle"><input type="checkbox" id="fNightmare"><span>Nightmare</span></label>
+      </div>
+      <label class="field"><span>Tags <em>— people, places, symbols (comma separated)</em></span>
+        <input id="fTags" placeholder="ocean, grandma, flying">
+      </label>
+      <div id="tagSuggest" class="chips small-chips"></div>
+      <label class="field"><span>Waking thoughts <em>— what might it connect to?</em></span>
+        <textarea id="fNotes" rows="3" placeholder="Optional"></textarea>
+      </label>
+      <div class="actions">
+        <button type="button" id="cancelEdit" class="ghost" hidden>Cancel edit</button>
+        <button type="button" id="clearForm" class="ghost">Clear</button>
+        <button type="submit" class="primary" id="saveBtn">Save dream</button>
+      </div>
+    </form>
+    <div id="onThisDay" class="onthisday"></div>
+  </section>
+
+  <!-- JOURNAL -->
+  <section id="view-journal" class="view" hidden>
+    <div class="toolbar card">
+      <input id="search" type="search" placeholder="Search dreams, tags, notes…">
+      <select id="moodFilter"><option value="">All moods</option></select>
+      <select id="tagFilter"><option value="">All tags</option></select>
+      <select id="typeFilter">
+        <option value="">All types</option><option value="lucid">Lucid</option>
+        <option value="recurring">Recurring</option><option value="nightmare">Nightmares</option>
+      </select>
+      <select id="sortBy"><option value="new">Newest first</option><option value="old">Oldest first</option><option value="vivid">Most vivid</option></select>
+    </div>
+    <p id="resultCount" class="muted small" style="margin:12px 4px 0"></p>
+    <div id="dreamList" class="list"></div>
+  </section>
+
+  <!-- CALENDAR -->
+  <section id="view-calendar" class="view" hidden>
+    <div class="stats" id="calStats"></div>
+    <div class="card">
+      <div class="cal-head">
+        <button id="calPrev" class="icon" aria-label="Previous month">‹</button>
+        <h2 id="calTitle"></h2>
+        <button id="calNext" class="icon" aria-label="Next month">›</button>
+        <button id="calToday" class="ghost sm">Today</button>
+      </div>
+      <div class="cal-grid" id="calGrid"></div>
+    </div>
+    <div id="dayPanel" class="card" hidden></div>
+  </section>
+
+  <!-- INSIGHTS -->
+  <section id="view-insights" class="view" hidden>
+    <div class="stats" id="insStats"></div>
+    <div class="card">
+      <h3>Recall over the last 6 months</h3>
+      <div class="heat-wrap"><div class="heat" id="heat"></div></div>
+      <div class="legend">Less <span class="hc"></span><span class="hc l1"></span><span class="hc l2"></span><span class="hc l3"></span> More</div>
+    </div>
+    <div class="grid2" style="margin-top:16px">
+      <div class="card"><h3>Moods</h3><div id="moodBars"></div></div>
+      <div class="card"><h3>Top tags</h3><div id="tagBars"></div></div>
+      <div class="card"><h3>Recurring words</h3><p class="muted small" style="margin-top:-6px">Words that show up across different dreams</p><div id="wordCloud" class="words"></div></div>
+      <div class="card"><h3>Which nights you remember</h3><div id="dowBars"></div></div>
+    </div>
+    <div class="card" style="margin-top:16px">
+      <h3>Your data</h3>
+      <p class="muted small" style="margin-top:-4px">Dreams are saved only in this browser on this device. Export a backup now and then, and use Import to move them to another device.</p>
+      <div class="actions" style="justify-content:flex-start">
+        <button class="ghost" id="exportJson">Export backup</button>
+        <button class="ghost" id="exportMd">Download as text</button>
+        <label class="btn" for="importFile">Import backup</label>
+        <input type="file" id="importFile" accept=".json,application/json" hidden>
+      </div>
+    </div>
+  </section>
+
+  <footer>Kept privately in your browser</footer>
+</div>
+
+<dialog id="modal"><div class="modal-body" id="modalBody"></div>
+  <div class="modal-foot">
+    <button class="danger sm" id="mDelete">Delete</button>
+    <div style="display:flex;gap:8px"><button class="ghost sm" id="mEdit">Edit</button><button class="primary sm" id="mClose">Close</button></div>
+  </div>
+</dialog>
+<div class="toast" id="toast"></div>
+
+<script>
+(() => {
+'use strict';
+const KEY = 'dreamJournal.v1', DRAFT_KEY = 'dreamJournal.draft';
+const MOODS = [
+  {id:'joyful',c:'#d9b46a',l:'Joyful'},{id:'peaceful',c:'#8fb3a6',l:'Peaceful'},{id:'curious',c:'#9aa7c9',l:'Curious'},
+  {id:'strange',c:'#a68fc0',l:'Strange'},{id:'neutral',c:'#8f8b82',l:'Neutral'},{id:'sad',c:'#7f93b0',l:'Sad'},
+  {id:'anxious',c:'#c09a7a',l:'Anxious'},{id:'scared',c:'#b87878',l:'Scared'}
+];
+const moodDot = m => `<i class="dot" style="--c:${m.c}"></i>`;
+const moodOf = id => MOODS.find(m => m.id === id);
+const PROMPTS = [
+  'Where were you, and did it feel familiar?','Who was there with you?','What colours, sounds or smells stood out?',
+  'Did anything impossible happen?','How did it end, or where did it cut off?','How did you feel the moment you woke up?',
+  'Was there a moment you almost realised you were dreaming?','Did anything remind you of yesterday?',
+  'What were you trying to do or find?','Was there an object that felt important?'
+];
+const STOP = new Set('the and that with this then there they them their what when where which while were was have had has been into onto from about just like some very really because could would should didn dont doesn wasn weren felt feel feeling seemed something someone somewhere everything anything around back went going came come know knew think thought looked look looking tried trying started inside outside after before again still also only even over under other another these those your youre were being here kind sort maybe though through ever every more most much many lots dream dreams dreamt dreamed remember remembered woke wake waking time then than both each down left right made make said says told asked want wanted being whole other them myself himself herself itself suddenly then'.split(' '));
+
+// ---------- storage ----------
+const mem = {};
+const store = {
+  get(k){ try { return localStorage.getItem(k); } catch(e){ return k in mem ? mem[k] : null; } },
+  set(k,v){ try { localStorage.setItem(k,v); } catch(e){ mem[k]=v; $('#storageWarn').hidden=false; } },
+  del(k){ try { localStorage.removeItem(k); } catch(e){ delete mem[k]; } }
+};
+function load(){ try { const r = JSON.parse(store.get(KEY) || '[]'); return Array.isArray(r) ? r : []; } catch(e){ return []; } }
+let dreams = load();
+const persist = () => store.set(KEY, JSON.stringify(dreams));
+
+// ---------- helpers ----------
+const $ = s => document.querySelector(s);
+const pad = n => String(n).padStart(2,'0');
+const ymd = d => `${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`;
+const parseYmd = s => { const [y,m,d] = s.split('-').map(Number); return new Date(y, m-1, d); };
+const todayStr = () => ymd(new Date());
+const addDays = (s,n) => { const d = parseYmd(s); d.setDate(d.getDate()+n); return ymd(d); };
+const fmtDate = (s,opt) => parseYmd(s).toLocaleDateString(undefined, opt || {weekday:'short',month:'short',day:'numeric',year:'numeric'});
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2,8);
+const parseTags = s => [...new Set(s.split(',').map(t => t.trim().toLowerCase()).filter(Boolean))];
+const byDate = (a,b) => b.date.localeCompare(a.date) || (b.created||0) - (a.created||0);
+function toast(msg){ const t=$('#toast'); t.textContent=msg; t.classList.add('show'); clearTimeout(toast.t); toast.t=setTimeout(()=>t.classList.remove('show'),2200); }
+
+function allTags(){
+  const c = {};
+  dreams.forEach(d => (d.tags||[]).forEach(t => c[t] = (c[t]||0)+1));
+  return Object.entries(c).sort((a,b) => b[1]-a[1] || a[0].localeCompare(b[0]));
+}
+function dateSet(){ return new Set(dreams.map(d => d.date)); }
+function streaks(){
+  const set = dateSet(), today = todayStr();
+  let cur = 0, d = set.has(today) ? today : addDays(today,-1);
+  while (set.has(d)) { cur++; d = addDays(d,-1); }
+  const sorted = [...set].sort(); let best = 0, run = 0, prev = null;
+  sorted.forEach(s => { run = (prev && addDays(prev,1) === s) ? run+1 : 1; best = Math.max(best,run); prev = s; });
+  return {cur, best, nights:set.size};
+}
+function refreshHeader(){
+  const sc = streaks().cur; $('#streakNum').textContent = sc; $('#streakUnit').textContent = sc === 1 ? 'night' : 'nights';
+  $('#todayLine').textContent = new Date().toLocaleDateString(undefined,{weekday:'long',day:'numeric',month:'long',year:'numeric'});
+  const h = new Date().getHours();
+  const g = h < 5 ? 'Still up? Rest well.' : h < 12 ? 'Good morning. What did you dream?' : h < 18 ? 'Good afternoon.' : 'Good evening. Sleep well tonight.';
+  $('#greeting').textContent = g;
+}
+
+// ---------- tabs ----------
+function show(v){
+  document.querySelectorAll('.tab').forEach(t => t.classList.toggle('active', t.dataset.view === v));
+  document.querySelectorAll('.view').forEach(s => s.hidden = s.id !== 'view-' + v);
+  if (v === 'journal') renderJournal();
+  if (v === 'calendar') renderCalendar();
+  if (v === 'insights') renderInsights();
+  if (v === 'record') renderOnThisDay();
+  try { history.replaceState(null,'','#'+v); } catch(e){}
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+document.querySelectorAll('.tab').forEach(t => t.addEventListener('click', () => show(t.dataset.view)));
+
+// ---------- record form ----------
+let editingId = null, mood = '';
+const ratings = {};
+function makeRating(id){
+  const el = $('#'+id), icon = el.dataset.icon; ratings[id] = 0;
+  el.innerHTML = [1,2,3,4,5].map(n => `<button type="button" data-n="${n}" aria-label="${n} of 5"></button>`).join('');
+  el.addEventListener('click', e => { const b = e.target.closest('button'); if(!b) return;
+    const n = +b.dataset.n; setRating(id, ratings[id] === n ? 0 : n); saveDraft(); });
+}
+function setRating(id,n){ ratings[id]=n; $('#'+id).querySelectorAll('button').forEach(b => b.classList.toggle('on', +b.dataset.n <= n)); }
+makeRating('vivid'); makeRating('sleep');
+
+$('#moodPicker').innerHTML = MOODS.map(m => `<button type="button" class="chip" data-m="${m.id}">${moodDot(m)}${m.l}</button>`).join('');
+$('#moodPicker').addEventListener('click', e => { const b = e.target.closest('.chip'); if(!b) return; setMood(mood === b.dataset.m ? '' : b.dataset.m); saveDraft(); });
+function setMood(m){ mood = m; document.querySelectorAll('#moodPicker .chip').forEach(c => c.classList.toggle('on', c.dataset.m === m)); }
+
+function newPrompt(){ const cur=$('#promptText').textContent; let p; do { p = PROMPTS[Math.floor(Math.random()*PROMPTS.length)]; } while(p===cur && PROMPTS.length>1); $('#promptText').textContent = p; }
+$('#newPrompt').addEventListener('click', newPrompt); newPrompt();
+
+function renderTagSuggest(){
+  const used = parseTags($('#fTags').value);
+  const top = allTags().filter(([t]) => !used.includes(t)).slice(0,10);
+  $('#tagSuggest').innerHTML = top.map(([t]) => `<button type="button" class="chip" data-t="${esc(t)}">${esc(t)}</button>`).join('');
+}
+$('#tagSuggest').addEventListener('click', e => { const b = e.target.closest('.chip'); if(!b) return;
+  const cur = parseTags($('#fTags').value); cur.push(b.dataset.t); $('#fTags').value = cur.join(', ') + ', '; $('#fTags').focus(); renderTagSuggest(); saveDraft(); });
+$('#fTags').addEventListener('input', renderTagSuggest);
+
+function formData(){
+  return { title:$('#fTitle').value.trim(), date:$('#fDate').value, text:$('#fText').value.trim(), notes:$('#fNotes').value.trim(),
+    mood, vividness:ratings.vivid, sleep:ratings.sleep, lucid:$('#fLucid').checked, recurring:$('#fRecurring').checked,
+    nightmare:$('#fNightmare').checked, tags:parseTags($('#fTags').value) };
+}
+function fillForm(d){
+  $('#fTitle').value = d.title||''; $('#fDate').value = d.date||todayStr(); $('#fText').value = d.text||''; $('#fNotes').value = d.notes||'';
+  setMood(d.mood||''); setRating('vivid', d.vividness||0); setRating('sleep', d.sleep||0);
+  $('#fLucid').checked = !!d.lucid; $('#fRecurring').checked = !!d.recurring; $('#fNightmare').checked = !!d.nightmare;
+  $('#fTags').value = (d.tags||[]).join(', '); renderTagSuggest();
+}
+function resetForm(date){
+  editingId = null; fillForm({date: date || todayStr()});
+  $('#formTitle').textContent = "Last night's dream"; $('#saveBtn').textContent = 'Save dream'; $('#cancelEdit').hidden = true;
+  store.del(DRAFT_KEY); $('#draftNote').textContent = '';
+}
+function saveDraft(){
+  if (editingId) return;
+  const d = formData();
+  if (!d.text && !d.title) { store.del(DRAFT_KEY); $('#draftNote').textContent=''; return; }
+  store.set(DRAFT_KEY, JSON.stringify(d)); $('#draftNote').textContent = 'Draft saved';
+}
+['#fTitle','#fText','#fNotes','#fDate'].forEach(s => $(s).addEventListener('input', saveDraft));
+['#fLucid','#fRecurring','#fNightmare'].forEach(s => $(s).addEventListener('change', saveDraft));
+
+$('#dreamForm').addEventListener('submit', e => {
+  e.preventDefault();
+  const d = formData();
+  if (!d.text && !d.title) { toast('Write a little about the dream first'); $('#fText').focus(); return; }
+  if (!d.date) d.date = todayStr();
+  if (!d.title) d.title = d.text.split(/[.!?\n]/)[0].slice(0,60) || 'Untitled dream';
+  const now = Date.now();
+  if (editingId) {
+    const i = dreams.findIndex(x => x.id === editingId);
+    if (i > -1) dreams[i] = {...dreams[i], ...d, updated:now};
+    toast('Dream updated');
+  } else {
+    dreams.push({id:uid(), ...d, created:now, updated:now});
+    toast('Dream saved');
+  }
+  persist(); resetForm(); refreshHeader(); renderOnThisDay(); newPrompt();
+});
+$('#fText').addEventListener('keydown', e => { if ((e.ctrlKey||e.metaKey) && e.key === 'Enter') $('#dreamForm').requestSubmit(); });
+$('#clearForm').addEventListener('click', () => { if (editingId) { resetForm(); return; }
+  if ((formData().text || formData().title) && !confirm('Clear this entry?')) return; resetForm(); });
+$('#cancelEdit').addEventListener('click', () => { resetForm(); show('journal'); });
+
+function startEdit(id){
+  const d = dreams.find(x => x.id === id); if (!d) return;
+  editingId = id; fillForm(d);
+  $('#formTitle').textContent = 'Editing dream'; $('#saveBtn').textContent = 'Update dream'; $('#cancelEdit').hidden = false; $('#draftNote').textContent='';
+  show('record'); $('#fText').focus();
+}
+function recordFor(date){ if (!editingId) { $('#fDate').value = date; saveDraft(); } show('record'); $('#fText').focus(); }
+
+function renderOnThisDay(){
+  const t = todayStr(), md = t.slice(5);
+  const past = dreams.filter(d => d.date.slice(5) === md && d.date < t).sort(byDate);
+  $('#onThisDay').innerHTML = past.length ? `<h3 class="section-title">On this day</h3><div class="list" style="margin-top:0">${past.map(cardHtml).join('')}</div>` : '';
+}
+
+// ---------- journal ----------
+function cardHtml(d){
+  const m = moodOf(d.mood), ex = (d.text||'').length > 240 ? d.text.slice(0,240).trim() + '…' : (d.text||'');
+  return `<article class="card dream" data-id="${d.id}" tabindex="0">
+    <div class="dream-top"><div><div class="date">${esc(fmtDate(d.date))}</div><h4>${esc(d.title)}</h4></div>${m?`<span class="mood">${moodDot(m)}${m.l}</span>`:''}</div>
+    ${ex?`<p>${esc(ex)}</p>`:''}${badges(d)}</article>`;
+}
+function badges(d){
+  const b = [];
+  if (d.lucid) b.push('<span class="badge">Lucid</span>');
+  if (d.recurring) b.push('<span class="badge">Recurring</span>');
+  if (d.nightmare) b.push('<span class="badge">Nightmare</span>');
+  (d.tags||[]).forEach(t => b.push(`<span class="badge tag">${esc(t)}</span>`));
+  return b.length ? `<div class="meta">${b.join('')}</div>` : '';
+}
+$('#moodFilter').innerHTML += MOODS.map(m => `<option value="${m.id}">${m.l}</option>`).join('');
+function renderJournal(){
+  const tf = $('#tagFilter'), cur = tf.value;
+  tf.innerHTML = '<option value="">All tags</option>' + allTags().map(([t,n]) => `<option value="${esc(t)}">${esc(t)} (${n})</option>`).join('');
+  tf.value = cur;
+  const q = $('#search').value.trim().toLowerCase(), mf = $('#moodFilter').value, tg = tf.value, ty = $('#typeFilter').value, sort = $('#sortBy').value;
+  let list = dreams.filter(d =>
+    (!q || [d.title,d.text,d.notes,(d.tags||[]).join(' ')].join(' ').toLowerCase().includes(q)) &&
+    (!mf || d.mood === mf) && (!tg || (d.tags||[]).includes(tg)) && (!ty || d[ty]));
+  list.sort(sort === 'old' ? (a,b) => -byDate(a,b) : sort === 'vivid' ? (a,b) => (b.vividness||0)-(a.vividness||0) || byDate(a,b) : byDate);
+  $('#resultCount').textContent = dreams.length ? `${list.length} of ${dreams.length} dream${dreams.length===1?'':'s'}` : '';
+  $('#dreamList').innerHTML = list.length ? list.map(cardHtml).join('') :
+    `<div class="card empty"><div class="big">☾</div>${dreams.length?'No dreams match those filters.':'No dreams yet. Record your first one from the Record tab.'}</div>`;
+}
+['#search','#moodFilter','#tagFilter','#typeFilter','#sortBy'].forEach(s => $(s).addEventListener('input', renderJournal));
+
+// open modal from any card
+document.addEventListener('click', e => { const c = e.target.closest('.dream'); if (c) openDream(c.dataset.id); });
+document.addEventListener('keydown', e => { if (e.key === 'Enter') { const c = e.target.closest && e.target.closest('.dream'); if (c) openDream(c.dataset.id); } });
+
+// ---------- modal ----------
+let openId = null;
+function openDream(id){
+  const d = dreams.find(x => x.id === id); if (!d) return; openId = id;
+  const m = moodOf(d.mood);
+  $('#modalBody').innerHTML = `<div class="date">${esc(fmtDate(d.date,{weekday:'long',month:'long',day:'numeric',year:'numeric'}))}</div>
+    <h2>${esc(d.title)}</h2>
+    <div class="ratings-line">${m?`<span>${moodDot(m)}${m.l}</span>`:''}${d.vividness?`<span>Vividness ${d.vividness}/5</span>`:''}${d.sleep?`<span>Sleep ${d.sleep}/5</span>`:''}</div>
+    ${badges(d)}
+    <div class="modal-text">${esc(d.text) || '<span class="muted">No description.</span>'}</div>
+    ${d.notes?`<h3>Waking thoughts</h3><div class="modal-notes">${esc(d.notes)}</div>`:''}`;
+  const dlg = $('#modal'); if (dlg.showModal) dlg.showModal(); else dlg.setAttribute('open','');
+}
+function closeModal(){ const dlg=$('#modal'); if (dlg.close) dlg.close(); else dlg.removeAttribute('open'); }
+$('#mClose').addEventListener('click', closeModal);
+$('#modal').addEventListener('click', e => { if (e.target.id === 'modal') closeModal(); });
+$('#mEdit').addEventListener('click', () => { closeModal(); startEdit(openId); });
+$('#mDelete').addEventListener('click', () => {
+  if (!confirm('Delete this dream? This cannot be undone.')) return;
+  dreams = dreams.filter(d => d.id !== openId); persist(); closeModal(); refreshHeader(); toast('Dream deleted');
+  const v = document.querySelector('.tab.active').dataset.view; show(v);
+});
+
+// ---------- calendar ----------
+let calY, calM, selDay = null;
+(() => { const n = new Date(); calY = n.getFullYear(); calM = n.getMonth(); })();
+function renderCalendar(){
+  const s = streaks(), monthKey = `${calY}-${pad(calM+1)}`;
+  const inMonth = new Set(dreams.filter(d => d.date.startsWith(monthKey)).map(d => d.date));
+  const dim = new Date(calY, calM+1, 0).getDate();
+  $('#calStats').innerHTML = stat(s.cur,'Current streak') + stat(s.best,'Longest streak') + stat(`${inMonth.size}<span class="muted" style="font-size:16px">/${dim}</span>`,'Nights recorded this month') + stat(s.nights,'Nights recorded total');
+  $('#calTitle').textContent = new Date(calY, calM, 1).toLocaleDateString(undefined,{month:'long',year:'numeric'});
+  const first = new Date(calY, calM, 1).getDay(), today = todayStr();
+  const days = ['Sun','Mon','Tue','Wed','Thu','Fri','Sat'].map(d => `<div class="dow">${d}</div>`);
+  for (let i=0;i<first;i++) days.push('<div class="day blank"></div>');
+  for (let d=1; d<=dim; d++){
+    const ds = `${monthKey}-${pad(d)}`, ds_d = dreams.filter(x => x.date === ds), m = ds_d.length ? moodOf(ds_d[0].mood) : null;
+    const cls = ['day', ds_d.length?'has':'', ds===today?'today':'', ds===selDay?'sel':''].join(' ');
+    days.push(`<button class="${cls}" data-d="${ds}" ${ds>today?'disabled':''}><span>${d}</span>${ds_d.length?`<span class="cnt">${ds_d.length>1?'×'+ds_d.length:''}</span><span class="em" style="--c:${m?m.c:'var(--gold)'}"></span>`:''}</button>`);
+  }
+  while ((days.length - 7) % 7) days.push('<div class="day blank"></div>');
+  $('#calGrid').innerHTML = days.join('');
+  renderDayPanel();
+}
+function stat(n,l){ return `<div class="stat"><div class="n">${n}</div><div class="l">${l}</div></div>`; }
+$('#calGrid').addEventListener('click', e => { const b = e.target.closest('.day'); if (!b || b.disabled || !b.dataset.d) return; selDay = b.dataset.d; renderCalendar(); $('#dayPanel').scrollIntoView({behavior:'smooth',block:'nearest'}); });
+$('#calPrev').addEventListener('click', () => { calM--; if (calM<0){calM=11;calY--;} renderCalendar(); });
+$('#calNext').addEventListener('click', () => { calM++; if (calM>11){calM=0;calY++;} renderCalendar(); });
+$('#calToday').addEventListener('click', () => { const n=new Date(); calY=n.getFullYear(); calM=n.getMonth(); selDay=todayStr(); renderCalendar(); });
+function renderDayPanel(){
+  const p = $('#dayPanel'); if (!selDay) { p.hidden = true; return; }
+  const list = dreams.filter(d => d.date === selDay).sort(byDate);
+  p.hidden = false;
+  p.innerHTML = `<div class="form-head" style="margin-bottom:12px"><h2 style="font-size:28px">${esc(fmtDate(selDay,{weekday:'long',month:'long',day:'numeric'}))}</h2>
+    <button class="ghost sm" id="recDay">Record a dream</button></div>
+    ${list.length ? `<div class="list" style="margin-top:0">${list.map(cardHtml).join('')}</div>` : '<p class="muted" style="margin:0;font-family:var(--serif);font-style:italic">No dreams recorded this night.</p>'}`;
+  $('#recDay').addEventListener('click', () => recordFor(selDay));
+}
+
+// ---------- insights ----------
+function renderInsights(){
+  const s = streaks(), n = dreams.length;
+  const lucid = dreams.filter(d => d.lucid).length, viv = dreams.filter(d => d.vividness);
+  const avgV = viv.length ? (viv.reduce((a,d) => a+d.vividness,0)/viv.length).toFixed(1) : '–';
+  $('#insStats').innerHTML = stat(n,'Dreams recorded') + stat(s.nights,'Nights recorded') + stat(n?Math.round(lucid/n*100)+'%':'–','Lucid dreams') +
+    stat(avgV,'Average vividness') + stat(s.best,'Longest streak') + stat(dreams.filter(d=>d.nightmare).length,'Nightmares');
+
+  // heatmap: 26 weeks ending this week
+  const counts = {}; dreams.forEach(d => counts[d.date] = (counts[d.date]||0)+1);
+  const today = new Date(), end = new Date(today); end.setDate(end.getDate() + (6 - end.getDay()));
+  const start = new Date(end); start.setDate(start.getDate() - 26*7 + 1);
+  const cells = [], t = todayStr();
+  for (let d = new Date(start); d <= end; d.setDate(d.getDate()+1)){
+    const ds = ymd(d), c = counts[ds]||0;
+    cells.push(`<span class="hc ${ds>t?'future':c>=3?'l3':c===2?'l2':c===1?'l1':''}" title="${esc(fmtDate(ds))}: ${c} dream${c===1?'':'s'}"></span>`);
+  }
+  $('#heat').innerHTML = cells.join('');
+
+  const bars = (rows, total) => rows.length ? rows.map(([label,v]) =>
+    `<div class="bar"><span>${label}</span><div class="track"><div class="fill" style="width:${total?Math.max(4,v/total*100):0}%"></div></div><span class="v">${v}</span></div>`).join('')
+    : '<p class="muted small" style="margin:0">Nothing here yet.</p>';
+
+  const mc = MOODS.map(m => [`${moodDot(m)}${m.l}`, dreams.filter(d => d.mood === m.id).length]).filter(r => r[1]).sort((a,b) => b[1]-a[1]);
+  $('#moodBars').innerHTML = bars(mc, Math.max(0,...mc.map(r=>r[1])));
+  const tc = allTags().slice(0,8).map(([t,v]) => [esc(t), v]);
+  $('#tagBars').innerHTML = bars(tc, Math.max(0,...tc.map(r=>r[1])));
+
+  const dow = [0,0,0,0,0,0,0]; [...dateSet()].forEach(ds => dow[parseYmd(ds).getDay()]++);
+  const names = ['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'];
+  const dr = names.map((nm,i) => [nm, dow[i]]);
+  $('#dowBars').innerHTML = s.nights ? bars(dr, Math.max(...dow)) : bars([],0);
+
+  const wc = {};
+  dreams.forEach(d => new Set((d.text||'').toLowerCase().match(/[a-zÀ-ɏ']{4,}/g) || []).forEach(w => {
+    w = w.replace(/'s$/,'').replace(/'/g,''); if (w.length>3 && !STOP.has(w)) wc[w] = (wc[w]||0)+1; }));
+  const words = Object.entries(wc).filter(([,c]) => c >= 2).sort((a,b) => b[1]-a[1]).slice(0,24);
+  const max = words.length ? words[0][1] : 1;
+  $('#wordCloud').innerHTML = words.length ? words.map(([w,c]) => `<span style="font-size:${13+Math.round(c/max*15)}px;opacity:${.55+c/max*.45}" title="in ${c} dreams">${esc(w)}</span>`).join('')
+    : '<p class="muted small" style="margin:0">Record a few more dreams to spot patterns.</p>';
+}
+
+// ---------- export / import ----------
+function download(name, text, type){
+  const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([text],{type})); a.download = name;
+  document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 500);
+}
+$('#exportJson').addEventListener('click', () => {
+  if (!dreams.length) return toast('No dreams to export yet');
+  download(`dreamy-${todayStr()}.json`, JSON.stringify({app:'dreamy',version:1,exported:new Date().toISOString(),dreams},null,2),'application/json');
+});
+$('#exportMd').addEventListener('click', () => {
+  if (!dreams.length) return toast('No dreams to export yet');
+  const md = ['# Dreamy: Dream Journal', ''].concat([...dreams].sort((a,b)=>-byDate(a,b)).map(d => {
+    const m = moodOf(d.mood), flags = [d.lucid&&'Lucid',d.recurring&&'Recurring',d.nightmare&&'Nightmare'].filter(Boolean);
+    return [`## ${d.date} — ${d.title}`, '',
+      [m&&`Mood: ${m.l}`, d.vividness&&`Vividness: ${d.vividness}/5`, d.sleep&&`Sleep: ${d.sleep}/5`, flags.length&&flags.join(', ')].filter(Boolean).join(' · '),
+      d.tags&&d.tags.length ? 'Tags: ' + d.tags.map(t=>'#'+t).join(' ') : '', '', d.text||'',
+      d.notes ? `\n> ${d.notes.replace(/\n/g,'\n> ')}` : '', ''].join('\n');
+  })).join('\n');
+  download(`dreamy-${todayStr()}.md`, md, 'text/markdown');
+});
+$('#importFile').addEventListener('change', async e => {
+  const f = e.target.files[0]; e.target.value = ''; if (!f) return;
+  try {
+    const data = JSON.parse(await f.text()), incoming = Array.isArray(data) ? data : data.dreams;
+    if (!Array.isArray(incoming)) throw new Error('bad');
+    let added = 0, updated = 0;
+    incoming.forEach(d => {
+      if (!d || typeof d.date !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(d.date)) return;
+      const clean = {...d, id: d.id || uid(), title: String(d.title||'Untitled dream'), text: String(d.text||''), tags: Array.isArray(d.tags) ? d.tags.map(String) : []};
+      const i = dreams.findIndex(x => x.id === clean.id);
+      if (i === -1) { dreams.push(clean); added++; }
+      else if ((clean.updated||0) > (dreams[i].updated||0)) { dreams[i] = clean; updated++; }
+    });
+    persist(); refreshHeader(); renderInsights(); toast(`Imported ${added} new${updated?`, updated ${updated}`:''}`);
+  } catch(err){ toast("That file doesn't look like a Dreamy backup"); }
+});
+
+// ---------- init ----------
+const draft = (() => { try { return JSON.parse(store.get(DRAFT_KEY)); } catch(e){ return null; } })();
+if (draft && (draft.text || draft.title)) { fillForm(draft); $('#draftNote').textContent = 'Draft restored'; } else resetForm();
+refreshHeader(); renderTagSuggest(); renderOnThisDay();
+const start = (location.hash||'').slice(1);
+if (['journal','calendar','insights'].includes(start)) show(start);
+})();
+</script>
+</body>
+</html>
